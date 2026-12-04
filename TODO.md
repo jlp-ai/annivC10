@@ -1,6 +1,6 @@
 # TODO escape game
 
-Dernière mise à jour : 2026-11-21. **Fête : dimanche 6 décembre 2026** (J-15).
+Dernière mise à jour : 2026-12-04. **Fête : dimanche 6 décembre 2026** (J-2).
 
 ## Priorité haute (cette semaine)
 
@@ -39,6 +39,7 @@ Dernière mise à jour : 2026-11-21. **Fête : dimanche 6 décembre 2026** (J-15
 - [ ] Invitation : html/print-invitation.html
 - [ ] Panneaux de porte "Zone temporelle instable" : html/print-panneaux.html (chambre 1, salle de bain, WC, extérieur, bureau)
 - [ ] Étiquettes de fioles : html/print-etiquettes.html
+- [ ] Feuille du jeu de piste FONTAINE : html/print-chasse-aux-lettres/index.html (choisir l'ambiance : titi, Montmartre 1900 ou mission secrète ; une feuille enfants par groupe + fiche organisateur ; T = LA POUTRE, I = BOISSONS par défaut ; polices Google Fonts, internet requis à l'impression)
 - [ ] Cartes de mots : html/print-cartes-mots.html (7 cartes OBSCURE, 8 lettres FONTAINE, 5 lettres N E T T E, parchemin TRANSPARENTE)
 - [ ] Carnet K-Pop : html/print-carnet-kpop.html (un par enfant ou par équipe)
 - [ ] Index et liste d'achats : html/print-index.html
