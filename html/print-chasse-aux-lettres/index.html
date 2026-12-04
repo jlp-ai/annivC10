@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chasse aux lettres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&family=Patrick+Hand&family=Limelight&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, lisible à voix haute dans la rue par des enfants ; jeux de mots en MAJUSCULES
+   IDEA: une feuille de jeu de piste imprimée, avec trois habillages au choix
+   PICTURE: silhouette des toits de la Butte en tête, cases à lettres en bas
+   COLOUR and TYPE: par ambiance : titi (craie, rouge), 1900 (affiche, vert, cadre), enquête (machine à écrire, tampon rouge)
+   LAYOUT: barre de choix (non imprimée), feuille A4 enfants, feuille A4 réponses avec photos */
+:root{color-scheme:light dark;--bg:light-dark(#e6eaf0,#141a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);font:14px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px;background:light-dark(#fff,#1d2533);color:light-dark(#1d2b4f,#e8ecf3);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.bar span{font-weight:800}
+.bar button{font:700 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.bar button[aria-pressed=true]{background:#d7263d;border-color:#d7263d;color:#fff}
+.bar button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.bar small{flex-basis:100%;text-align:center;opacity:.75}
+
+.t-titi{--ink:#22252b;--acc:#c8202f;--box:#fff3c2;--soft:#f1eee6;--hf:'Patrick Hand',cursive;--hs:40px;--sky:#22252b}
+.t-1900{--ink:#1f3b2d;--acc:#b0302a;--box:#f6e7b8;--soft:#eef2e6;--hf:Limelight,serif;--hs:31px;--sky:#1f3b2d}
+.t-enq{--ink:#1c2230;--acc:#c0182a;--box:#e9eef6;--soft:#eef1f5;--hf:'Special Elite',monospace;--hs:31px;--sky:#1c2230}
+
+.sheet{background:#fff;color:var(--ink);width:min(210mm,100%);min-height:297mm;margin:22px auto;padding:10mm 12mm 9mm;box-shadow:0 6px 30px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.t-1900 .sheet{outline:1.2mm solid var(--ink);outline-offset:-5mm}
+.t-enq .kids::after{content:"TOP SECRET";position:absolute;top:16mm;right:-14mm;transform:rotate(18deg);font:24px 'Special Elite',monospace;color:var(--acc);border:3px solid var(--acc);padding:2px 26px;opacity:.75}
+.sky{display:block;width:100%;height:34px;margin:0 0 5px;color:var(--sky)}
+h1,h2{font-family:var(--hf);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:var(--hs)}
+.sub{font-family:var(--hf);font-size:17px;color:var(--acc);margin:2px 0 6px}
+.lead{margin:0 0 7px;font-size:14px}
+.rules{background:var(--soft);border-left:4px solid var(--acc);border-radius:6px;padding:6px 10px;margin:0 0 9px;font-size:13.5px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+li{display:grid;grid-template-columns:26px 1fr 32px;gap:9px;align-items:start}
+.num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 13px Fredoka,sans-serif}
+li.go .num{background:var(--acc)}
+li p{margin:0;font-size:13px;line-height:1.33}
+.tag{font:600 11.5px Fredoka,sans-serif;color:var(--acc);margin-right:5px}
+.box{width:32px;height:36px;border:2.5px solid var(--ink);border-radius:6px;background:var(--box)}
+li.go .box{visibility:hidden}
+.end{margin-top:9px;border-top:2px dashed #c8d0de;padding-top:7px}
+h2{font-size:22px;margin-bottom:3px}
+.grids{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:flex-end}
+.row{display:flex;gap:5px;margin:4px 0}
+.row .box{width:34px;height:38px}
+.row.final .box{background:#fff;position:relative}
+.row.final .box::after{content:attr(data-n);position:absolute;bottom:-15px;left:0;right:0;text-align:center;font:600 10px Fredoka,sans-serif;color:#7a8296}
+.lbl{font:600 12px Fredoka,sans-serif;color:var(--acc)}
+.hint{font-size:13.5px;margin:12px 0 0}
+
+.key h1{font-size:28px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:8px}
+.card{border:1px solid #d6dce7;border-radius:8px;overflow:hidden;font-size:11.5px;line-height:1.25;background:#fff}
+.card img{display:block;width:100%;height:118px;object-fit:cover}
+.card div{padding:4px 6px 6px}
+.card .lt{float:right;font:700 18px Fredoka,sans-serif;color:var(--acc);line-height:1}
+.card .n{font:600 12px Fredoka,sans-serif}
+.card.alt{border-style:dashed}
+.note{font-size:12.5px;margin:8px 0 0}
+.todo{background:#fff2b3;border-radius:4px;padding:0 4px;font-weight:800}
+
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none;width:210mm;height:297mm;min-height:0;break-after:page}}
+@media(max-width:600px){.sheet{margin:0;padding:16px 12px;min-height:0}.t-1900 .sheet{outline:0}h1{font-size:28px}.t-enq .kids::after{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.row .box{width:30px;height:34px}}
+</style>
+</head>
+<body class="t-titi">
+
+<nav class="bar" aria-label="Choix de l'ambiance">
+  <span>Ambiance :</span>
+  <button type="button" data-t="titi" aria-pressed="true">Titi &amp; poulbots</button>
+  <button type="button" data-t="1900" aria-pressed="false">Montmartre 1900</button>
+  <button type="button" data-t="enq" aria-pressed="false">Mission secrète</button>
+  <small>Choisis une ambiance, puis imprime avec le menu du navigateur (Ctrl/Cmd + P) : cette barre ne s'imprime pas.</small>
+</nav>
+
+<section class="sheet kids">
+  <svg class="sky" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="currentColor" d="M0 44V30h28V20h24v10h16V12h20v18h24V22h18V16l11-7 11 7v14h28V20h22v10h18V8h6V1h4v7h6v22h26V18h24v12h16v-6c0-9 20-9 20 0v6h28V14h22v16h26V20h20v10h16V16h24v14h28V24h20v20z"/>
+    <path fill="currentColor" d="M492 30v-9c0-12 30-12 30 0v9zM503 10h8v4h-8zM506 4h2v6h-2z"/>
+  </svg>
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <p class="lead" id="lead"></p>
+  <div class="rules" id="rules"></div>
+  <ol id="steps"></ol>
+  <div class="end">
+    <h2 id="endh"></h2>
+    <div class="grids">
+      <div><span class="lbl">Mes lettres trouvées</span><div class="row" id="got"></div></div>
+      <div><span class="lbl">Le mot mystère</span><div class="row final" id="fin"></div></div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </div>
+</section>
+
+<section class="sheet key">
+  <h1>Fiche organisateur (réponses)</h1>
+  <p class="lead">Départ et arrivée : 14 rue Yvonne-Le-Tac (18e). Boucle : rue des Martyrs, à droite rue La Vieuville, à droite rue des Trois-Frères, à droite rue Yvonne-Le-Tac. Mot : <b>FONTAINE</b>. Ordre de découverte : O, F, E, A, N, N, T, I.</p>
+  <div class="cards" id="cards"></div>
+  <p class="note"><span class="todo">I = BOISSONS par défaut, modifiable.</span> Variante pour le T (carte en pointillés) : coffee shop TORÉ, rue Yvonne-Le-Tac. « Prends le TAUREAU par les cornes ! Le nom d'un petit café, qui sonne comme <i>toro</i>, descend le long de sa vitrine, dans le lierre, près d'une table rouge. Garde sa toute première lettre. »</p>
+</section>
+
+<script>
+{
+const L={titi:"Indice",1900:"Énigme",enq:"Lettre codée"},D={titi:"Par là !",1900:"Direction",enq:"Cap"};
+const steps=[
+ {go:1,tag:{titi:"Départ",1900:"Départ",enq:"Point de départ"},t:"Petit creux ? Sois <b>GOURMAND</b> ! En sortant, lève les yeux vers une enseigne suspendue qui te promet un p'tit <b>CARAMEL</b>.",img:"01",lieu:"Enseigne « Mon P'tit Caramel »",rue:"Yvonne-Le-Tac",l:"–"},
+ {go:1,tag:D,t:"Un <b>OISEAU</b> multicolore aux ailes grandes ouvertes s'est posé sur une enseigne de restaurant. Prends ton <b>ENVOL</b> : au prochain croisement, tourne à droite.",img:"02",lieu:"Oiseau de « Pappasitos », tourner à droite",rue:"vers rue des Martyrs",l:"–"},
+ {tag:L,t:"Tout ce qui brille n'est pas d'<b>OR</b>… sauf ici ! Dans la rue qui monte, trouve la boutique rouge aux lettres <b>DORÉES</b>, gardée par des petits anges. Une seule lettre se cache à la fois dans DORURE, dans BOIS et dans DÉCOR. Laquelle ?",img:"03",lieu:"Boutique « Dorure s/ Bois · Sculpture · Laque · Décor »",rue:"Martyrs",l:"O"},
+ {go:1,tag:D,t:"Sens <b>INTERDIT</b> ? Pas pour toi ! Ce panneau rond, rouge à barre blanche, n'arrête que les voitures. Tourne à droite et file… sur le trottoir.",img:"04",lieu:"Sens interdit, tourner à droite",rue:"Martyrs → La Vieuville",l:"–"},
+ {tag:L,t:"<b>KOFF KOFF</b> ! Quelqu'un tousse ? Cherche l'enseigne noire qui descend le long du mur, avec un nom de 4 lettres. Une lettre y est en double, collée à sa jumelle : garde-la !",img:"05",lieu:"Enseigne verticale « Burger KOFF »",rue:"La Vieuville",l:"F"},
+ {go:1,tag:{titi:"Bonus",1900:"Curiosité",enq:"Suspect"},t:"<b>GAME OVER</b> ? Pas encore ! Lève la tête : un petit bonhomme moustachu en <b>PIXELS</b> te surveille du haut d'un mur. Qui le voit en premier ?",img:"06",lieu:"Mosaïque au n°22, au-dessus du glacier",rue:"La Vieuville",l:"–"},
+ {tag:L,t:"Tu as du <b>PAIN</b> sur la planche ! Suis ton nez jusqu'à la boutique <b>ORANGE</b> au coin de la rue. Garde la toute dernière lettre du grand mot de son enseigne. Puis tourne à droite.",img:"07",lieu:"« La Boulangerie » orange, puis à droite",rue:"La Vieuville / Trois-Frères",l:"E"},
+ {tag:L,t:"Ouf, tant d'efforts ! C'est l'heure de <b>LAVER</b> son linge sale en famille. Trouve la boutique où tournent les machines et garde la 2<sup>e</sup> lettre de son enseigne.",img:"08",lieu:"« Laverie libre service »",rue:"Trois-Frères",l:"A"},
+ {tag:{titi:"Double indice",1900:"Double énigme",enq:"Double code"},t:"Retour à la <b>NATURE</b> ! Sur la maison aux briques roses, un panneau carré lumineux cache deux lettres <b>JUMELLES</b> en zigzag. Pour les reconnaître, lis le mot des arbres et des fleurs sur la boutique blanche en dessous. Garde sa première lettre… deux fois !",img:"09",lieu:"Panneau lumineux zigzag + « Third Nature »",rue:"Trois-Frères",l:"N N"},
+ {tag:L,t:"Ne reste pas planté là comme une <b>POUTRE</b> ! Cherche l'enseigne noire qui s'allume en doré, aux lettres rangées de haut en bas : elle parle d'une grosse pièce de bois qui tient le plafond. Garde la lettre juste après le U.",img:"poutre",lieu:"Enseigne verticale « La Poutre »",rue:"Trois-Frères",l:"T"},
+ {go:1,tag:D,t:"Tu fais des <b>PROGRÈS</b> ! Trouve le café qui porte ce nom en lettres rouges lumineuses. Sous la plaque bleue de son mur, un panneau <b>TRIANGULAIRE</b> t'attend : prends la rue écrite sur la plaque.",img:"10",lieu:"Café « Le Progrès », panneau triangulaire, à droite",rue:"Trois-Frères → Yvonne-Le-Tac",l:"–"},
+ {tag:L,t:"Tu as <b>SOIF</b> de victoire ? Cherche la grande enseigne rouge des GLACES et des <b>BOISSONS</b>. Dans BOISSONS, garde la seule lettre coiffée d'un point.",img:"12",lieu:"« Super Market · Glaces · Boissons » (par défaut)",rue:"Yvonne-Le-Tac",l:"I"},
+ {go:1,tag:{titi:"Arrivée",1900:"Arrivée",enq:"Rendez-vous"},t:"Tiens, ça ne te rappelle rien ? Tu as tourné en <b>ROND</b> ! Trouve le numéro 14, à côté d'un rideau de fer couvert de dessins noirs, et entre : le mot mystère t'attend.",img:"13",lieu:"N°14 : porte vitrée à gauche du rideau de fer tagué",rue:"Yvonne-Le-Tac",l:"–"}
+];
+const themes={
+ titi:{title:"Les p'tits poulbots de la Butte",sub:"Jeu de piste à Montmartre, 18e",lead:"Eh, les mômes ! Huit lettres se sont carapatées dans les rues d'la Butte. Ouvrez grand les mirettes, déchiffrez les indices et notez chaque lettre dans une case. À la fin, elles formeront un mot mystère, parole de titi !",rules:"<b>Parole de poulbot :</b> on reste en bande, on marche sur le trottoir, et on r'garde bien avant de traverser.",endh:"Bien joué, les p'tits loups !",hint:"Remets tes lettres dans l'ordre. Indice : à Paris, elle te rafraîchit le gosier, et on y jette parfois une pièce en faisant un vœu."},
+ 1900:{title:"Le grand jeu de Montmartre 1900",sub:"Promenade-énigme sur la Butte, 18e arrondissement",lead:"Oyez, oyez, jeunes Montmartrois ! En cette Belle Époque, huit lettres se sont égarées dans les ruelles de la Butte. Lisez chaque énigme, levez les yeux vers les enseignes, et consignez chaque lettre dans une case.",rules:"<b>Règlement de la promenade :</b> on avance ensemble comme un joyeux cortège, sur le trottoir, et l'on regarde avant de traverser.",endh:"Le grand final",hint:"Remettez les lettres dans l'ordre. Indice : les Parisiens y puisaient l'eau autrefois, et l'on y boit encore aujourd'hui."},
+ enq:{title:"Mission secrète : opération Butte",sub:"Dossier n°18, Montmartre",lead:"Agents, votre mission : récupérer 8 lettres codées cachées dans le quartier. Lisez chaque indice, repérez la cible et notez la lettre dans une case. Les 8 lettres forment le mot de passe final.",rules:"<b>Protocole de sécurité :</b> l'équipe reste groupée, marche sur le trottoir et vérifie avant de traverser.",endh:"Décodage du mot de passe",hint:"Remettez les lettres dans l'ordre. Indice : on y boit de l'eau fraîche, et on y fait parfois un vœu avec une pièce."}
+};
+const $=id=>document.getElementById(id);
+const boxes=(n,num)=>Array.from({length:n},(_,i)=>'<span class="box"'+(num?' data-n="'+(i+1)+'"':'')+'></span>').join('');
+$('got').innerHTML=boxes(8);$('fin').innerHTML=boxes(8,1);
+$('cards').innerHTML=steps.map((s,i)=>'<div class="card"><img src="photos/'+s.img+'.jpg" alt=""><div><span class="lt">'+s.l+'</span><span class="n">'+(i+1)+'.</span> '+s.lieu+'<br><i>'+s.rue+'</i></div></div>').join('')+'<div class="card alt"><img src="photos/11.jpg" alt=""><div><span class="lt">T</span><span class="n">Variante</span> Coffee shop « TORÉ »<br><i>Yvonne-Le-Tac</i></div></div>';
+function render(k){
+  const th=themes[k];
+  document.body.className='t-'+k;
+  for(const f of ['title','sub','endh','hint','lead'])$(f).textContent=th[f];
+  $('rules').innerHTML=th.rules;
+  $('steps').innerHTML=steps.map((s,i)=>'<li class="'+(s.go?'go':'')+'"><span class="num">'+(i+1)+'</span><p><span class="tag">'+s.tag[k]+'</span>'+s.t+'</p><span class="box"></span></li>').join('');
+  for(const b of document.querySelectorAll('.bar button'))b.setAttribute('aria-pressed',b.dataset.t===k);
+  try{localStorage.setItem('ambiance',k)}catch(e){}
+}
+for(const b of document.querySelectorAll('.bar button'))b.addEventListener('click',()=>render(b.dataset.t));
+let start='titi';try{const v=localStorage.getItem('ambiance');if(themes[v])start=v}catch(e){}
+render(start);
+}
+</script>
+</body>
+</html>
